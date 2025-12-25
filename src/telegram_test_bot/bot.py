@@ -4,8 +4,7 @@ import logging
 from telegram.ext import Application, filters, MessageHandler, ApplicationBuilder, CommandHandler
 
 from telegram_test_bot.config import Settings
-from telegram_test_bot.handlers.start import start
-from telegram_test_bot.handlers.echo import echo
+from telegram_test_bot.handlers import start, echo
 
 logger = logging.getLogger(__name__)
 
