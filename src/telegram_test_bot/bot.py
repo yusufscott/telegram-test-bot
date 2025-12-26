@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 def build_app(settings: Settings) -> Application:
     logger.info("Building the Telegram Bot app.")
-    app = ApplicationBuilder().token(settings.telegram_bot_token).build()
+    app = ApplicationBuilder().token(settings.telegram_token).build()
 
     start_handler = CommandHandler('start', start)
     echo_handler = MessageHandler(filters.TEXT & (~filters.COMMAND), echo)

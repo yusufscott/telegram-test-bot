@@ -3,8 +3,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from telegram_test_bot.logging_filters import RedactTelegramBotTokenFilter
 
 from logging.config import dictConfig
 
@@ -20,7 +21,12 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    telegram_bot_token: str = Field(validation_alias="BOT_TOKEN")
+    telegram_bot_token: SecretStr = Field(validation_alias="BOT_TOKEN")
+
+    @property
+    def telegram_token(self) -> str:
+        return self.telegram_bot_token.get_secret_value()
+    
     debug: bool = Field(False, alias="DEBUG")
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = Field(
         "INFO", alias="LOG_LEVEL"
@@ -44,17 +50,22 @@ def configure_logging(settings: Settings) -> None:
                     "format": "%(asctime)s %(levelname)s [%(name)s] %(message)s"
                 }
             },
+            "filters": {
+                "redact_telegram_token": {"()": RedactTelegramBotTokenFilter}
+            },
             "handlers": {
                 "console": {
                     "class": "logging.StreamHandler",
                     "formatter": "standard",
+                    "filters": ["redact_telegram_token"],
                     "level": settings.log_level,
                 }
             },
             "root": {"handlers": ["console"], "level": settings.log_level},
             "loggers": {
                 "httpx": {"level": "WARNING"},
-                "telegram": {"level": settings.log_level}
+                "telegram": {"level": settings.log_level},
+                "telegram.ext.ExtBot": {"level": "INFO"},
             },
         }
     )
