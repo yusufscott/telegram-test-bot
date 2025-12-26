@@ -1,35 +1,30 @@
 from __future__ import annotations
 
-# import logging
-import os
-from dataclasses import dataclass
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
 from logging.config import dictConfig
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+ENV_FILE = PROJECT_ROOT / ".env"
 
-def _env(key: str, default: str | None = None) -> str | None:
-    val = os.getenv(key)
-    return val if val is not None else default
 
-def _env_bool(key: str, default: bool = False) -> bool:
-    val = os.getenv(key)
-    if val is None:
-        return default
-    return val.strip().lower() in {"1", "true", "t", "y", "on"}
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=ENV_FILE,
+        env_file_encoding='utf-8',
+        case_sensitive=False,
+        extra="ignore",
+    )
 
-@dataclass(frozen=True, slots=True)
-class Settings:
-    telegram_token: str
-    debug: bool = False
-    log_level: str = "INFO"
-
-    @classmethod
-    def from_env(cls) -> "Settings":
-        token = _env("BOT_TOKEN")
-        if not token:
-            raise RuntimeError("BOT_TOKEN is not set!")
-        debug = _env_bool("DEBUG", False)
-        log_level = (_env("LOG_LEVEL", "DEBUG" if debug else "INFO") or "INFO").upper()
-        return cls(telegram_token=token, debug=debug, log_level=log_level)
+    telegram_bot_token: str = Field(validation_alias="BOT_TOKEN")
+    debug: bool = Field(False, alias="DEBUG")
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = Field(
+        "INFO", alias="LOG_LEVEL"
+    )
 
 def configure_logging(settings: Settings) -> None:
     """
