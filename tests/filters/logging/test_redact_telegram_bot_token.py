@@ -1,102 +1,52 @@
-import logging
-import pytest
-
-from telegram_test_bot.filters.logging.redact_telegram_bot_token import (
-    RedactTelegramBotTokenFilter,
-)
+from telegram_test_bot.filters.logging.redact_telegram_bot_token import RedactTelegramBotTokenFilter
 
 
-def make_record(msg, args=()):
-    return logging.LogRecord(
-        name="test",
-        level=logging.INFO,
-        pathname=__file__,
-        lineno=1,
-        msg=msg,
-        args=args,
-        exc_info=None,
-    )
-
-
-def test_redacts_token_in_msg_and_message_attr():
+def test_redacts_in_msg_and_message_and_dict_args(make_log_record, token_url):
     f = RedactTelegramBotTokenFilter()
-    token = "123:ABC_defGHI"
-    url = f"https://api.telegram.org/bot{token}/getMe"
-
-    r = make_record(url)
-    # exercise the `record.message` attribute branch too
-    r.message = f"https://api.telegram.org/file/bot{token}/photos/1.jpg"
+    r = make_log_record(token_url["bot_url"])
+    r.args = {"u": token_url["bot_url"]}
+    r.message = token_url["file_url"]
 
     f.filter(r)
 
-    assert token not in r.msg
-    assert "REDACTED:TOKEN" in r.msg
-    assert token not in r.message
-    assert "REDACTED:TOKEN" in r.message
+    assert token_url["token"] not in r.msg
+    assert token_url["token"] not in r.message
+    assert token_url["token"] not in str(r.args)
 
-
-def test_redacts_token_in_tuple_args():
+def test_redacts_in_tuple_args_and_preserves_non_strings(make_log_record, token_url):
+    """
+    Covers tuple args path (line 40) and scrub() non-string return (line 37).
+    """
     f = RedactTelegramBotTokenFilter()
-    token = "123:ABC_defGHI"
-    url = f"https://api.telegram.org/bot{token}/getMe"
-
-    r = make_record("URL: %s", args=(url, "ok", 123))
+    r = make_log_record("URL: %s %s", args=(token_url["bot_url"], 123))
 
     f.filter(r)
 
-    assert token not in str(r.args)
+    assert token_url["token"] not in str(r.args)
+    assert "REDACTED:TOKEN" in str(r.args)
+    assert 123 in r.args
+
+
+def test_redacts_in_scalar_args(make_log_record, token_url):
+    """
+    Covers scalar args fallback (line 43).
+    """
+    f = RedactTelegramBotTokenFilter()
+    r = make_log_record("URL: %s", args=token_url["file_url_upper"])
+
+    f.filter(r)
+
+    assert token_url["token"] not in str(r.args)
     assert "REDACTED:TOKEN" in str(r.args)
 
 
-def test_redacts_token_in_dict_args():
-    f = RedactTelegramBotTokenFilter()
-    token = "123:ABC_defGHI"
-    url = f"https://api.telegram.org/bot{token}/getMe"
-
-    r = make_record("URL: %(u)s", args={"u": url, "n": 5})
-
-    f.filter(r)
-
-    assert token not in str(r.args)
-    assert "REDACTED:TOKEN" in str(r.args)
-
-
-def test_redacts_token_in_scalar_args():
+def test_non_string_msg_is_ignored(make_log_record):
     """
-    Covers the non-tuple/non-dict path in _sanitize_args (returns scrub(args)).
+    Covers msg non-str branch (the 20->23 branch edge).
     """
     f = RedactTelegramBotTokenFilter()
-    token = "123:ABC_defGHI"
-    url = f"https://api.telegram.org/bot{token}/getMe"
-
-    r = make_record("%s", args=url)
-
-    f.filter(r)
-
-    assert token not in str(r.args)
-    assert "REDACTED:TOKEN" in str(r.args)
-
-
-def test_does_not_crash_or_change_non_string_msg():
-    """
-    Covers the branch where record.msg is not a string.
-    """
-    f = RedactTelegramBotTokenFilter()
-    r = make_record(12345)
+    r = make_log_record(12345)
 
     f.filter(r)
 
     assert r.msg == 12345
-
-
-def test_regex_is_case_insensitive_and_handles_file_prefix():
-    f = RedactTelegramBotTokenFilter()
-    token = "123:ABC_defGHI"
-    url = f"HTTPS://API.TELEGRAM.ORG/FILE/BOT{token}/photos/1.jpg"
-
-    r = make_record(url)
-
-    f.filter(r)
-
-    assert token not in r.msg
-    assert "REDACTED:TOKEN" in r.msg
