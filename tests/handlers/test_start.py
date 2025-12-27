@@ -31,6 +31,7 @@ async def test_start_group_adds_info_line(group_update, context_empty):
     text = group_update.message.reply_text.call_args.args[0]
     assert "Some commands work only in private chat." in text
 
+
 @pytest.mark.asyncio
 async def test_start_missing_user_returns_without_reply(private_update, context_empty):
     private_update.effective_user = None
