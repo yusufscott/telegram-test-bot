@@ -22,3 +22,9 @@ htmlcov/
 
 # Env file
 *.env*
+
+# MyPy
+.mypy_cache/
+
+# Ruff
+.ruff_cache/
