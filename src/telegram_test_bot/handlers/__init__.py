@@ -1,7 +1,7 @@
-from .start import start_cmd as start
-from .echo import echo
+from .start import start_cmd
+from .echo import echo_msg
 
 __all__ = [
-    "start",
-    "echo",
+    "start_cmd",
+    "echo_msg",
 ]
