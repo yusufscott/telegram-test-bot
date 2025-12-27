@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from telegram_test_bot.logging_filters import RedactTelegramBotTokenFilter
+from telegram_test_bot.filters.logging import RedactTelegramBotTokenFilter, UserContextFilter
 
 from logging.config import dictConfig
 
@@ -47,17 +47,25 @@ def configure_logging(settings: Settings) -> None:
             "disable_existing_loggers": False,
             "formatters": {
                 "standard": {
-                    "format": "%(asctime)s %(levelname)s [%(name)s] %(message)s"
-                }
+                    "format": (
+                        "%(asctime)s %(levelname)s [%(name)s] "
+                        "%(user_ctx)s"
+                        "%(message)s"
+                    ),
+                },
             },
             "filters": {
-                "redact_telegram_token": {"()": RedactTelegramBotTokenFilter}
+                "redact_telegram_token": {"()": RedactTelegramBotTokenFilter},
+                "user_context": {"()": UserContextFilter},
             },
             "handlers": {
                 "console": {
                     "class": "logging.StreamHandler",
                     "formatter": "standard",
-                    "filters": ["redact_telegram_token"],
+                    "filters": [
+                        "redact_telegram_token",
+                        "user_context",
+                    ],
                     "level": settings.log_level,
                 }
             },
