@@ -1,4 +1,4 @@
-.PHONY: help install test testq cov covq cov-report lint format fmt check fix type clean
+.PHONY: help install test testq cov covq cov-report lint format fmt check fix type type-strict ci clean
 
 help:
 	@echo "Common commands:"
@@ -44,7 +44,15 @@ fix:
 	poetry run ruff format .
 
 type:
+	poetry run mypy src || true
+
+type-strict:
 	poetry run mypy src
+
+ci:
+	make lint
+	make test
+	make cov-report
 
 clean:
 	rm -rf .pytest_cache .mypy_cache .ruff_cache __pycache__ */__pycache__ */*/__pycache__

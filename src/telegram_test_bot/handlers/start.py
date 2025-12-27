@@ -9,6 +9,10 @@ logger = logging.getLogger(__name__)
 async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user = update.effective_user
     chat = update.effective_chat
+    message = update.message
+
+    if user is None or chat is None or message is None:
+        return
 
     payload = context.args[0] if context.args else None
 
@@ -38,7 +42,7 @@ async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         lines.append("")
         lines.append("ℹ️ Some commands work only in private chat.")
 
-    await update.message.reply_text(
+    await message.reply_text(
         "\n".join(lines),
         parse_mode="Markdown",
     )
