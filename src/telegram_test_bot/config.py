@@ -1,10 +1,9 @@
+from logging.config import dictConfig
 from pathlib import Path
 from typing import Literal
-from logging.config import dictConfig
 
-from pydantic import Field, field_validator, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ENV_FILE = PROJECT_ROOT / ".env"
@@ -13,7 +12,7 @@ ENV_FILE = PROJECT_ROOT / ".env"
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,
-        env_file_encoding='utf-8',
+        env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
     )
@@ -23,7 +22,7 @@ class Settings(BaseSettings):
     @property
     def telegram_bot_token_value(self) -> str:
         return self.telegram_bot_token.get_secret_value()
-    
+
     @field_validator("log_level", mode="before")
     @classmethod
     def _normalize_log_level(cls, v: str) -> str:
@@ -39,7 +38,7 @@ def configure_logging(settings: Settings) -> None:
     Configure logging once at startup.
     - Uses dictConfig so it applies globally.
     - Keeps formatting consistent across the whole app
-    
+
     :param settings: The application settings.
     :type settings: Settings
     """
@@ -49,15 +48,13 @@ def configure_logging(settings: Settings) -> None:
             "disable_existing_loggers": False,
             "formatters": {
                 "standard": {
-                    "format": (
-                        "%(asctime)s %(levelname)s [%(name)s] "
-                        "%(user_ctx)s"
-                        "%(message)s"
-                    ),
+                    "format": ("%(asctime)s %(levelname)s [%(name)s] %(user_ctx)s%(message)s"),
                 },
             },
             "filters": {
-                "redact_telegram_token": {"()": "telegram_test_bot.filters.logging.RedactTelegramBotTokenFilter"},
+                "redact_telegram_token": {
+                    "()": "telegram_test_bot.filters.logging.RedactTelegramBotTokenFilter"
+                },
                 "user_context": {"()": "telegram_test_bot.filters.logging.UserContextFilter"},
             },
             "handlers": {

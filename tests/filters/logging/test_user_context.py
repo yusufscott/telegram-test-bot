@@ -63,6 +63,7 @@ def test_user_context_only_username(make_log_record):
 
     assert r.user_ctx == "[user=yusuf] "
 
+
 def test_user_context_all_fields_ordered(make_log_record):
     f = UserContextFilter()
     r = make_log_record(username="yusuf", user_id=1, chat_type="private")

@@ -9,5 +9,6 @@ def main() -> None:
     app = build_app(settings)
     app.run_polling()
 
+
 if __name__ == "__main__":
     main()

@@ -3,19 +3,21 @@ import logging
 from telegram.ext import (
     Application,
     ApplicationBuilder,
-    MessageHandler,
     CommandHandler,
+    MessageHandler,
+)
+from telegram.ext import (
     filters as tg_filters,
 )
 
 from telegram_test_bot.config import Settings
-from telegram_test_bot.handlers import start_cmd, echo_msg
+from telegram_test_bot.handlers import echo_msg, start_cmd
 
 logger = logging.getLogger(__name__)
 
 
 def register_handlers(app: Application) -> None:
-    app.add_handler(CommandHandler('start', start_cmd))
+    app.add_handler(CommandHandler("start", start_cmd))
     app.add_handler(MessageHandler(tg_filters.TEXT & ~tg_filters.COMMAND, echo_msg))
 
 

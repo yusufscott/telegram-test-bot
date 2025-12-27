@@ -1,7 +1,6 @@
 import logging
 import re
 
-
 _TELEGRAM_BOT_URL_TOKEN_RE = re.compile(
     r"(https?://api\.telegram\.org/(?:file/)?bot)([^/\s\"'>]+)",
     flags=re.IGNORECASE,
@@ -28,16 +27,16 @@ class RedactTelegramBotTokenFilter(logging.Filter):
             record.message = _TELEGRAM_BOT_URL_TOKEN_RE.sub(_REPLACEMENT, msg)
 
         return True
-    
+
     @staticmethod
     def _sanitize_args(args):
         def scrub(v):
             if isinstance(v, str):
                 return _TELEGRAM_BOT_URL_TOKEN_RE.sub(_REPLACEMENT, v)
             return v
-        
+
         if isinstance(args, tuple):
             return tuple(scrub(v) for v in args)
         if isinstance(args, dict):
-            return{k: scrub(v) for k, v in args.items()}
+            return {k: scrub(v) for k, v in args.items()}
         return scrub(args)

@@ -7,18 +7,14 @@ def test_main_builds_app_and_runs_polling(mocker, monkeypatch):
 
     # Mock Settings()
     settings_instance = mocker.Mock()
-    settings_cls = mocker.patch.object(
-        main_module, "Settings", return_value=settings_instance
-    )
+    settings_cls = mocker.patch.object(main_module, "Settings", return_value=settings_instance)
 
     # Mock configure_logging
     configure_logging = mocker.patch.object(main_module, "configure_logging")
 
     # Mock build_app -> returns app
     app_instance = mocker.Mock()
-    build_app = mocker.patch.object(
-        main_module, "build_app", return_value=app_instance
-    )
+    build_app = mocker.patch.object(main_module, "build_app", return_value=app_instance)
 
     # Execute
     main_module.main()

@@ -1,6 +1,9 @@
 import logging
+
 import pytest
+
 from telegram_test_bot.config import Settings
+
 
 # --- Logging fixtures ---
 @pytest.fixture
@@ -9,6 +12,7 @@ def make_log_record():
     Factory fixture for creating LogRecord objects with optional extra attributes.
     NOTE: Avoids passing dict args into LogRecord(...) on Python 3.14 (can KeyError).
     """
+
     def _make(msg="msg", *, args=(), name="test", level=logging.INFO, **extra):
         constructor_args = args if isinstance(args, tuple) else ()
 
@@ -32,6 +36,7 @@ def make_log_record():
 
     return _make
 
+
 # --- Telegram factory fixtures ---
 @pytest.fixture
 def make_context(mocker):
@@ -43,6 +48,7 @@ def make_context(mocker):
     Usage:
         ctx = make_context(args=["payload"])
     """
+
     def _make(*, args=None):
         ctx = mocker.Mock()
         ctx.args = list(args) if args is not None else []
@@ -51,6 +57,7 @@ def make_context(mocker):
         return ctx
 
     return _make
+
 
 @pytest.fixture
 def make_update(mocker):
@@ -64,6 +71,7 @@ def make_update(mocker):
     Usage:
         upd = make_update(chat_type="group", text="hi")
     """
+
     def _make(
         *,
         first_name="Yusuf",
@@ -95,6 +103,7 @@ def make_update(mocker):
         return update
 
     return _make
+
 
 # --- Settings fixtures ---
 @pytest.fixture
@@ -136,9 +145,12 @@ def context_empty(make_context):
 @pytest.fixture
 def context_with_payload(make_context):
     """Factory for Context with a single payload arg."""
+
     def _make(payload="abc123"):
         return make_context(args=[payload])
+
     return _make
+
 
 # --- Token/URL fixtures ---
 @pytest.fixture

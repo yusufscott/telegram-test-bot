@@ -1,5 +1,6 @@
 import logging
-from telegram import Update, BotName
+
+from telegram import Update
 from telegram.ext import ContextTypes
 
 logger = logging.getLogger(__name__)
@@ -11,11 +12,14 @@ async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     payload = context.args[0] if context.args else None
 
-    logger.info("Start command used", extra={
-        "user_id": user.id,
-        "username": user.username,
-        "chat_type": chat.type,
-    },)
+    logger.info(
+        "Start command used",
+        extra={
+            "user_id": user.id,
+            "username": user.username,
+            "chat_type": chat.type,
+        },
+    )
 
     lines = [
         f"Hello, {user.first_name}",

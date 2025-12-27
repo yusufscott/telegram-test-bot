@@ -3,6 +3,7 @@
 # - Includes trailing space when non-empty
 import logging
 
+
 class UserContextFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
         user_id = getattr(record, "user_id", None)
@@ -12,7 +13,7 @@ class UserContextFilter(logging.Filter):
         if user_id is None and username is None and chat_type is None:
             record.user_ctx = ""
             return True
-        
+
         parts: list[str] = []
 
         if username:
@@ -25,7 +26,7 @@ class UserContextFilter(logging.Filter):
         if not parts:
             record.user_ctx = ""
             return True
-        
+
         record.user_ctx = "[" + " ".join(parts) + "] "
 
         return True

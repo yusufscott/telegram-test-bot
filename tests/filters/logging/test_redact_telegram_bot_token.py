@@ -13,6 +13,7 @@ def test_redacts_in_msg_and_message_and_dict_args(make_log_record, token_url):
     assert token_url["token"] not in r.message
     assert token_url["token"] not in str(r.args)
 
+
 def test_redacts_in_tuple_args_and_preserves_non_strings(make_log_record, token_url):
     """
     Covers tuple args path (line 40) and scrub() non-string return (line 37).
