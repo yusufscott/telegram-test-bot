@@ -17,7 +17,7 @@ class UserContextFilter(logging.Filter):
 
         if username:
             parts.append(f"user={username}")
-        if user_id:
+        if user_id is not None:
             parts.append(f"id={user_id}")
         if chat_type:
             parts.append(f"chat={chat_type}")
