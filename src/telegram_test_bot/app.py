@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import logging
 from telegram.ext import Application, filters, MessageHandler, ApplicationBuilder, CommandHandler
 

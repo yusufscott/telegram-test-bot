@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from telegram_test_bot.app import build_app
 from telegram_test_bot.config import Settings, configure_logging
 
