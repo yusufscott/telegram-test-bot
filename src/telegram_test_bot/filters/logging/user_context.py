@@ -1,3 +1,6 @@
+# Contract:
+# - Always sets record.user_ctx
+# - Includes trailing space when non-empty
 import logging
 
 class UserContextFilter(logging.Filter):
