@@ -19,10 +19,10 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    telegram_bot_token: SecretStr = Field(validation_alias="BOT_TOKEN")
+    telegram_bot_token: SecretStr = Field(validation_alias="TELEGRAM_BOT_TOKEN")
 
     @property
-    def telegram_token(self) -> str:
+    def telegram_bot_token_value(self) -> str:
         return self.telegram_bot_token.get_secret_value()
     
     debug: bool = Field(False, alias="DEBUG")

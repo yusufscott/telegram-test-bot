@@ -13,7 +13,7 @@ def register_handlers(app: Application) -> None:
 
 def build_app(settings: Settings) -> Application:
     logger.info("Building the Telegram Bot app.")
-    app = ApplicationBuilder().token(settings.telegram_token).build()
+    app = ApplicationBuilder().token(settings.telegram_bot_token_value).build()
 
     register_handlers(app)
 
