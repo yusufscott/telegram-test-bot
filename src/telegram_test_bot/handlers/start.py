@@ -1,11 +1,42 @@
 from __future__ import annotations
 
 import logging
-from telegram import Update
+from telegram import Update, BotName
 from telegram.ext import ContextTypes
 
 logger = logging.getLogger(__name__)
 
 
 async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await context.bot.send_message(chat_id=update.effective_chat.id, text="I'm the bot now!")
+    user = update.effective_user
+    chat = update.effective_chat
+
+    payload = context.args[0] if context.args else None
+
+    logger.info("Start command used", extra={
+        "user_id": user.id,
+        "username": user.username,
+        "chat_type": chat.type,
+    },)
+
+    lines = [
+        f"Hello, {user.first_name}",
+        "",
+        "I'm the WBS Bot",
+        "Here's what I can do:",
+        "• /help - show available commands",
+        "• /info <username> - get user info",
+    ]
+
+    if payload:
+        lines.append("")
+        lines.append(f"🔗 Start payload detected: `{payload}`")
+
+    if chat.type != "private":
+        lines.append("")
+        lines.append("ℹ️ Some commands work only in private chat.")
+
+    await update.message.reply_text(
+        "\n".join(lines),
+        parse_mode="Markdown",
+    )
