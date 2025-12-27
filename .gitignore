@@ -1,5 +1,23 @@
-.env
+# Byte-compiled / cache
 __pycache__/
-.pyc
-.vscode
-structure.txt
+*.py[cod]
+
+# Virtual environments
+.venv/
+
+# Coverage
+.coverage
+coverage.xml
+htmlcov/
+
+# Pytest
+.pytest_cache/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+
+# Env file
+*.env*
