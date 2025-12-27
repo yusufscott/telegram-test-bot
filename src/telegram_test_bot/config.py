@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Literal
 from logging.config import dictConfig
 
-from pydantic import Field, SecretStr
+from pydantic import Field, field_validator, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -24,6 +24,11 @@ class Settings(BaseSettings):
     def telegram_bot_token_value(self) -> str:
         return self.telegram_bot_token.get_secret_value()
     
+    @field_validator("log_level", mode="before")
+    @classmethod
+    def _normalize_log_level(cls, v: str) -> str:
+        return v.upper()
+
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = Field(
         "INFO", validation_alias="LOG_LEVEL"
     )
